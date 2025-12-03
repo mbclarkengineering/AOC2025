@@ -8,40 +8,85 @@ using namespace std;
 
 ifstream infile("input_day1.txt");
 //ifstream infile("testinput.txt");
+struct pos {
+    int distance;
+    int position;
+    int zero_pos;
+    int finalvalue;
+    int wraps;
+};
+// pos wraps(pos p);
+pos wraps_incremental(pos p);
 
 
 int main() {
-    int cal_pos(int distance, int position);
     string line;
+    int sum = 0;
     int distance=0;
     int step = 0;
     int zero_pos = 0;
-    int position = 50;
+    pos p = {0,50,0};
+    cout << "Step, Distance, Position, Zero_Pos, Wraps, Finalvalue" << endl;
+
     while (!infile.eof()) {
         getline(infile, line); 
-        distance = stoi(line.substr(1));
+        p.distance = stoi(line.substr(1));
         if (line.substr(0, 1) =="L") {
-            distance = -distance;
+            p.distance = -p.distance;
         }
-        position = cal_pos(distance, position);
-        if (position == 0) {
-            zero_pos++;
-        }
-        cout << " S" << step << " " << distance << " C" << position << " Z" << zero_pos << endl;
+        p = wraps_incremental(p);
+        cout << step << "," << line << "," << p.position << "," << p.zero_pos << "," << p.wraps << "," << p.finalvalue << endl;
         step++;
     }
-    cout << "Done!" << endl;
     return 0;
 }
 
-int cal_pos(int distance, int position) {
-    position = position + distance;
-    if (position > 99) {
-        position = cal_pos(0,position - 100);
+// pos wraps(pos p) {
+//     // calculate the initial position using the distance
+//     // after first recursion distance will be 0
+//     p.position = p.position + p.distance;
+//     // check for wrap around in negative and positive direction
+//     if (p.position == 0) {
+//         p.zero_pos++;
+//     }
+//     else if(p.position > 99) {
+//         p.distance = 0;
+//         p.zero_pos++;
+//         p.position = p.position - 100;
+//         p = wraps(p);
+//     }
+//     else if(p.position < 0) {
+//         p.distance = 0;
+//         p.zero_pos++;
+//         p.position = 100 + p.position;
+//         p = wraps(p);
+//     }
+//     return p;
+// }
+// had to brute force it with incremental steps to get the last 4 zero positions correct
+pos wraps_incremental(pos p) {
+    int original_distance = abs(p.distance);
+    for (int i=0; i<original_distance; i++) {
+        if (p.position == 0) {
+            p.zero_pos++;
+        }
+        if (p.distance > 0) {
+            p.position++;
+            p.distance--;
+        }
+        else {
+            p.position--;
+            p.distance++;
+        }
+        if(p.position > 99) {
+            p.position = 0;
+            //p.zero_pos++;
+        }
+        if(p.position < 0) {
+            p.position = 99;
+            //p.zero_pos++;
+        }
     }
-    if (position < 0) {
-        position = cal_pos(0,100 + position);
-    }
-    return position;
+    return p;
 }
 
